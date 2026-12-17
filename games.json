@@ -1,0 +1,51 @@
+[
+ {
+  "icon": "⚒️",
+  "name": "Kovácsmester",
+  "desc": "Kovács szimulátor belső nézetben",
+  "version": "0.1",
+  "apk": ""
+ },
+ {
+  "icon": "🗡️",
+  "name": "Démonkasza",
+  "desc": "Démonölő 3D akció",
+  "version": "0.1",
+  "apk": ""
+ },
+ {
+  "icon": "💀",
+  "name": "Hamukripta",
+  "desc": "Hack and slash a kriptákban",
+  "version": "0.1",
+  "apk": ""
+ },
+ {
+  "icon": "🏚️",
+  "name": "Végomlás",
+  "desc": "Futás egy omló világban",
+  "version": "0.1",
+  "apk": ""
+ },
+ {
+  "icon": "🩸",
+  "name": "Vérhold",
+  "desc": "Vámpíros túlélő",
+  "version": "0.1",
+  "apk": ""
+ },
+ {
+  "icon": "🚽",
+  "name": "Kaki Csúzli 3D",
+  "desc": "Célozz és lőj a WC-be",
+  "version": "0.1",
+  "apk": ""
+ },
+ {
+  "icon": "🔮",
+  "name": "Árnykristály",
+  "desc": "Körökre osztott RPG",
+  "version": "0.1",
+  "apk": ""
+ }
+]
