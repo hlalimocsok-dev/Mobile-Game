@@ -3,49 +3,70 @@
   "icon": "⚒️",
   "name": "Kovácsmester",
   "desc": "Kovács szimulátor belső nézetben",
-  "version": "0.1",
-  "apk": ""
+  "version": "8",
+  "apk": "Kovacsmester_v8.apk"
  },
  {
   "icon": "🗡️",
   "name": "Démonkasza",
   "desc": "Démonölő 3D akció",
-  "version": "0.1",
-  "apk": ""
+  "version": "0.2",
+  "apk": "Pokolpenge-0.2.apk"
  },
  {
   "icon": "💀",
   "name": "Hamukripta",
   "desc": "Hack and slash a kriptákban",
-  "version": "0.1",
-  "apk": ""
+  "version": "1.0",
+  "apk": "Hamukripta-1.0.apk"
  },
  {
   "icon": "🏚️",
   "name": "Végomlás",
   "desc": "Futás egy omló világban",
-  "version": "0.1",
-  "apk": ""
+  "version": "1.2",
+  "apk": "Vegomlas-1.2.apk"
  },
  {
   "icon": "🩸",
   "name": "Vérhold",
   "desc": "Vámpíros túlélő",
-  "version": "0.1",
-  "apk": ""
+  "version": "7.1",
+  "apk": "Verhold-7.1.apk"
  },
  {
   "icon": "🚽",
   "name": "Kaki Csúzli 3D",
   "desc": "Célozz és lőj a WC-be",
-  "version": "0.1",
-  "apk": ""
+  "version": "1.1",
+  "apk": "KakiCsuzli-1.1.apk"
  },
  {
   "icon": "🔮",
   "name": "Árnykristály",
   "desc": "Körökre osztott RPG",
-  "version": "0.1",
-  "apk": ""
+  "version": "0.8",
+  "apk": "Arnykristaly-0.8.apk"
+ },
+ {
+  "icon": "🎸",
+  "name": "MocsokRiff",
+  "desc": "Gitáros ritmusjáték",
+  "version": "2.1",
+  "apk": "MocsokRiff-2.1.apk"
+ },
+ {
+  "icon": "😤",
+  "name": "IDEGBAJ",
+  "desc": "2.5D idegölő platformer",
+  "version": "1.0",
+  "apk": "IDEGBAJ.apk"
+ },
+ {
+  "icon": "👹",
+  "name": "Demon Hunters",
+  "desc": "Démonvadász akció",
+  "version": "1.0",
+  "apk": "DemonHunters-1.0.apk"
  }
 ]
