@@ -25,7 +25,7 @@ const SUPABASE_KEY="sb_publishable_OgEf2WmiAvM8yyKBke93_Q_ZUf52-MZ"; // a "publi
 let games=[["⚒️","Kovácsmester","Kovács szimulátor belső nézetben"],["🗡️","Démonkasza","Démonölő 3D akció"],["💀","Hamukripta","Hack and slash a kriptákban"],["🏚️","Végomlás","Futás egy omló világban"],["🩸","Vérhold","Vámpíros túlélő"],["🚽","Kaki Csúzli 3D","Célozz és lőj a WC-be"],["🔮","Árnykristály","Körökre osztott RPG"]];
 let got={};try{got=JSON.parse(localStorage.wmlV||"{}")}catch(e){}
 const badge=g=>!g[4]?"":!got[g[1]]?'<span class="badge">ÚJ</span>':got[g[1]]!==g[3]?'<span class="badge">⬆ FRISSÍTÉS</span>':"";
-async function loadGames(){try{const l=await(await fetch("games.json",{cache:"no-store"})).json();games=l.map(x=>[esc(x.icon),x.name,x.desc,x.version,x.apk])}catch(e){}}
+async function loadGames(){try{const l=await(await fetch("games.json",{cache:"no-store"})).json();games=l.map(x=>[esc(x.icon),x.name,x.desc,x.version,x.apk,x.pkg||""])}catch(e){}}
 let open=null,tab="c",note="",posts=[],me=null,admin=false,nick="";
 try{nick=localStorage.wmlNick||""}catch(e){}
 const db=SUPABASE_URL&&window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -47,7 +47,7 @@ function draw(){
  if(open===null){a.innerHTML=`<h1>Watch<span>Mocsok</span> Launcher</h1><small>Tesztverzió</small><input id="nick" maxlength="24" placeholder="Beceneved (legalább 2 betű)" value="${esc(nick)}"><p><small>${esc(note)}</small></p>`+games.map((g,k)=>`<div class="card row" data-g="${k}"><div class="ico">${g[0]}</div><div class="grow"><b>${g[1]}</b>${badge(g)}<br><small>${g[2]}</small></div><button class="ghost">Megnyit</button></div>`).join("")+`<p><small>Azonosítód: ${me||"-"}${admin?" · ADMIN":""}</small></p>`;return}
  const g=games[open],ph={c:"Írd meg a véleményed…",b:"Mi a hiba? Mit csináltál, amikor előjött?",i:"Milyen frissítésnek örülnél?"}[tab];
  const L=[...posts];if(tab==="i")L.sort((p,q)=>q.votes.length-p.votes.length);
- a.innerHTML=`<button class="ghost" id="back">← Játékok</button><div class="card row"><div class="ico">${g[0]}</div><div class="grow"><b>${g[1]}</b>${badge(g)}<br><small>${g[2]}</small></div><button id="dl">Letöltés</button></div><small>${esc(note)}</small>
+ a.innerHTML=`<button class="ghost" id="back">← Játékok</button><div class="card row"><div class="ico">${g[0]}</div><div class="grow"><b>${g[1]}</b>${badge(g)}<br><small>${g[2]}</small></div><div style="display:flex;flex-direction:column;gap:6px">${window.Android&&g[5]&&Android.isInstalled(g[5])?'<button id="play">▶ Play</button>':""}<button id="dl" class="${window.Android&&g[5]&&Android.isInstalled(g[5])?"ghost":""}">Letöltés</button></div></div><small>${esc(note)}</small>
  <div class="tabs">${[["c","💬 Komment"],["b","🐞 Hiba"],["i","🗳️ Ötletek"]].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?"on":"ghost"}">${t[1]}</button>`).join("")}</div>
  <textarea id="txt" rows="3" maxlength="1000" placeholder="${ph}"></textarea><button id="send">Küldés</button> <button class="ghost" id="reload">Frissítés</button>`+
  (L.length?L.map(m=>{const v=m.votes.some(x=>x.user_id===me);return `<div class="card"><small>${esc(m.nick)} · ${new Date(m.created_at).toLocaleDateString("hu-HU")}</small><p>${esc(m.body)}</p>${tab==="b"?`<small>Állapot: ${esc(m.status)}</small> `:""}${tab==="i"?`<button class="${v?"on":"ghost"}" data-v="${m.id}">▲ ${m.votes.length}</button> `:""}${admin&&tab==="b"?`<button class="ghost" data-s="${m.id}">Állapot váltás</button> `:""}${admin||m.user_id===me?`<button class="ghost" data-x="${m.id}">Törlés</button>`:""}</div>`}).join(""):`<p><small>Még nincs bejegyzés. Légy te az első!</small></p>`);
@@ -62,6 +62,7 @@ document.addEventListener("click",async e=>{
   note="";
   if(c){open=+c.dataset.g;tab="c";posts=[]}
   else if(b.id==="back"){open=null}
+  else if(b.id==="play"){Android.launch(games[open][5])}
   else if(b.id==="dl"){const g=games[open];if(!g[4])note="Ehhez még nincs feltöltött APK.";else{got[g[1]]=g[3];try{localStorage.wmlV=JSON.stringify(got)}catch(x){}location.href=g[4]}}
   else if(b.dataset.t){tab=b.dataset.t;posts=[];t.value=""}
   else if(b.id==="send"){
@@ -79,5 +80,6 @@ document.addEventListener("click",async e=>{
  }catch(x){note="Hiba: "+x.message}
  busy=false;draw();
 });
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)draw()});
 loadGames().then(start).then(draw).catch(x=>{note="Nem sikerült csatlakozni: "+x.message;draw()});
 </script></body></html>
