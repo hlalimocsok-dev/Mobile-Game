@@ -3,7 +3,7 @@
   "icon": "⚒️",
   "name": "Kovácsmester",
   "desc": "Kovács szimulátor belső nézetben",
-  "version": "8",
+  "version": "0.8",
   "apk": "Kovacsmester_v8.apk",
   "pkg": "hu.watchmocsok.kovacs"
  },

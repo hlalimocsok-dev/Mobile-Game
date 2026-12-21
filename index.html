@@ -24,7 +24,7 @@ const SUPABASE_URL="https://qvknqceegpgkbppqqwgj.supabase.co";
 const SUPABASE_KEY="sb_publishable_OgEf2WmiAvM8yyKBke93_Q_ZUf52-MZ"; // a "publishable" (anon) kulcs, SOHA ne a secret / service_role
 let games=[["⚒️","Kovácsmester","Kovács szimulátor belső nézetben"],["🗡️","Démonkasza","Démonölő 3D akció"],["💀","Hamukripta","Hack and slash a kriptákban"],["🏚️","Végomlás","Futás egy omló világban"],["🩸","Vérhold","Vámpíros túlélő"],["🚽","Kaki Csúzli 3D","Célozz és lőj a WC-be"],["🔮","Árnykristály","Körökre osztott RPG"]];
 let got={};try{got=JSON.parse(localStorage.wmlV||"{}")}catch(e){}
-const badge=g=>!g[4]?"":!got[g[1]]?'<span class="badge">ÚJ</span>':got[g[1]]!==g[3]?'<span class="badge">⬆ FRISSÍTÉS</span>':"";
+const badge=g=>window.Android&&g[5]&&Android.isInstalled(g[5])?(Android.version(g[5])!==g[3]?'<span class="badge">⬆ FRISSÍTÉS</span>':""):!g[4]?"":!got[g[1]]?'<span class="badge">ÚJ</span>':got[g[1]]!==g[3]?'<span class="badge">⬆ FRISSÍTÉS</span>':"";
 async function loadGames(){try{const l=await(await fetch("games.json",{cache:"no-store"})).json();games=l.map(x=>[esc(x.icon),x.name,x.desc,x.version,x.apk,x.pkg||""])}catch(e){}}
 let open=null,tab="c",note="",posts=[],me=null,admin=false,nick="";
 try{nick=localStorage.wmlNick||""}catch(e){}
