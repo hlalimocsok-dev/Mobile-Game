@@ -22,8 +22,8 @@ small,p.m{color:#98a290}
 <h1>Watch<span>Mocsok</span> Launcher</h1>
 <p>Indie játékok Androidra egy helyen. Töltsd le, próbáld ki, jelentsd a hibákat, és szavazz a frissítésekre!</p>
 <p id="fb">A Facebook beépített böngészőjében a letöltés nem mindig működik. A jobb felső ⋮ menüben válaszd a <b>Megnyitás Chrome-ban</b> lehetőséget.</p>
-<a class="btn" href="WatchMocsokLauncher-1.1.apk" download>⬇ Launcher letöltése</a>
-<small>Android 7.0 vagy újabb · ingyenes tesztverzió</small>
+<a class="btn" id="dl" href="WatchMocsokLauncher-1.2.apk" download>⬇ Launcher letöltése</a>
+<small id="ver">Android 7.0 vagy újabb · ingyenes tesztverzió</small>
 <h2>Telepítés</h2>
 <div class="box"><ol>
 <li>Nyomj a Letöltés gombra.</li>
@@ -37,6 +37,7 @@ small,p.m{color:#98a290}
 </main>
 <script>
 if(/FBAN|FBAV|Instagram/.test(navigator.userAgent))document.getElementById("fb").style.display="block";
+fetch("launcher.json",{cache:"no-store"}).then(r=>r.json()).then(x=>{document.getElementById("dl").href=x.apk;document.getElementById("ver").textContent="Verzió: "+x.version+" · Android 7.0 vagy újabb · ingyenes tesztverzió"}).catch(()=>{});
 fetch("games.json",{cache:"no-store"}).then(r=>r.json()).then(l=>{
  const box=document.getElementById("list");box.textContent="";
  l.forEach(g=>{const r=document.createElement("div"),i=document.createElement("i"),t=document.createElement("div"),b=document.createElement("b"),s=document.createElement("small");
