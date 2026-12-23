@@ -1,0 +1,56 @@
+<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src https: wss:">
+<meta name="referrer" content="no-referrer">
+<title>Mocsok Távirányító</title>
+<style>body{margin:0;background:#111;color:#eee;font:15px system-ui;text-align:center}
+form{max-width:340px;margin:8vh auto;display:grid;gap:10px}input,button{padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#eee;font:inherit}
+button{cursor:pointer}#app{display:none}#bar{padding:6px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+#scr{max-width:100vw;max-height:calc(100vh - 60px);touch-action:none;user-select:none;-webkit-user-drag:none}</style>
+<form id="login"><h2>Mocsok Távirányító</h2>
+<input id="url" placeholder="Supabase Project URL" required><input id="key" placeholder="Publishable (anon) kulcs" required>
+<input id="email" type="email" placeholder="E-mail" required><input id="pw" type="password" placeholder="Jelszó" required>
+<button>Belépés</button><div id="err"></div></form>
+<div id="app"><div id="bar"><button data-k="back">◀ Vissza</button><button data-k="home">● Kezdőlap</button><button data-k="recents">■ Appok</button>
+<button id="re">Újracsatlakozás</button><button id="out">Kilépés</button><span id="st"></span></div><img id="scr" alt="" draggable="false"></div>
+<script src="supabase.js"></script><script>
+const $=i=>document.getElementById(i), st=t=>$('st').textContent=t;
+let sb,ch,pc,dc,offerId,buf='',down,timer;
+$('url').value=localStorage.u||''; $('key').value=localStorage.k||''; $('email').value=localStorage.e||'';
+$('login').onsubmit=async ev=>{
+  ev.preventDefault(); $('err').textContent='';
+  const url=$('url').value.trim(); if(!url.startsWith('https://')) return $('err').textContent='A cím https:// kezdetű legyen.';
+  // sessionStorage: closing the tab signs you out
+  sb=supabase.createClient(url,$('key').value.trim(),{auth:{storage:sessionStorage}});
+  const r=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});
+  if(r.error) return $('err').textContent=r.error.message;
+  localStorage.u=url; localStorage.k=$('key').value.trim(); localStorage.e=$('email').value.trim(); $('pw').value='';
+  await sb.realtime.setAuth();
+  ch=sb.channel('ctl:'+r.data.user.id,{config:{private:true}});
+  ch.on('broadcast',{event:'answer'},({payload})=>{ if(payload.id===offerId&&pc.signalingState==='have-local-offer'){clearTimeout(timer);pc.setRemoteDescription({type:'answer',sdp:payload.sdp})} });
+  ch.subscribe(s=>{ if(s==='SUBSCRIBED'){$('login').style.display='none';$('app').style.display='block';connect()} else if(s!=='CLOSED') $('err').textContent='Csatorna hiba: '+s+' (lefutott a setup.sql?)'; });
+};
+async function connect(){
+  clearTimeout(timer); if(pc) pc.close(); buf=''; st('Csatlakozás...');
+  const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  dc=p.createDataChannel('x');
+  dc.onopen=()=>st('Csatlakozva');
+  dc.onclose=()=>{ if(p===pc) st('Megszakadt') };
+  dc.onmessage=({data})=>{ if(data[0]==='s') return st(data.slice(1)); buf+=data.slice(1); if(data[0]==='1'){$('scr').src='data:image/jpeg;base64,'+buf;buf=''} };
+  await p.setLocalDescription(await p.createOffer());
+  await new Promise(r=>{ if(p.iceGatheringState==='complete') return r(); p.onicegatheringstatechange=()=>p.iceGatheringState==='complete'&&r(); setTimeout(r,3000) });
+  if(p!==pc) return;
+  offerId=crypto.randomUUID();
+  ch.send({type:'broadcast',event:'offer',payload:{id:offerId,sdp:p.localDescription.sdp}});
+  timer=setTimeout(()=>st('A telefon nem válaszol. Fut a megosztás? Nyomj Újracsatlakozást.'),8000);
+}
+const send=o=>{ if(dc&&dc.readyState==='open') dc.send(JSON.stringify(o)) };
+const pos=e=>{const r=$('scr').getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}};
+$('scr').onpointerdown=e=>{ if(e.button) return; $('scr').setPointerCapture(e.pointerId); down={...pos(e),at:Date.now()} };
+$('scr').onpointerup=e=>{ if(!down) return; const q=pos(e); send({t:'swipe',x:down.x,y:down.y,x2:q.x,y2:q.y,d:Date.now()-down.at}); down=null };
+$('scr').onpointercancel=()=>down=null;
+$('scr').onwheel=e=>{ e.preventDefault(); const q=pos(e); send({t:'swipe',x:q.x,y:q.y,x2:q.x,y2:q.y-Math.sign(e.deltaY)*.25,d:200}) };
+$('scr').oncontextmenu=e=>{ e.preventDefault(); send({t:'back'}) };
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>send({t:b.dataset.k}));
+$('re').onclick=connect;
+$('out').onclick=async()=>{ await sb.auth.signOut({scope:'local'}); location.reload() };
+</script></html>
